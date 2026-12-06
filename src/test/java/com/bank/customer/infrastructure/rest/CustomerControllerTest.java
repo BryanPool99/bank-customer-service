@@ -8,6 +8,7 @@ import com.bank.customer.application.port.in.CustomerUseCase;
 import com.bank.customer.domain.Customer;
 import com.bank.customer.domain.CustomerType;
 import com.bank.customer.domain.DocumentType;
+import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Single;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+/**
+ * Verifies the customer HTTP routes and their response representations.
+ */
 @WebFluxTest(
 		controllers = CustomerController.class,
 		properties = "spring.cloud.config.enabled=false")
@@ -29,6 +33,9 @@ class CustomerControllerTest {
 	@MockitoBean
 	private CustomerUseCase customerUseCase;
 
+	/**
+	 * Verifies customer creation through the generated OpenAPI route.
+	 */
 	@Test
 	void createCustomerUsesOpenApiRouteAndReturnsCreatedResponse() {
 		when(customerUseCase.create(any())).thenReturn(Single.just(customer()));
@@ -51,6 +58,9 @@ class CustomerControllerTest {
 				.jsonPath("$.documentNumber").isEqualTo("12345678");
 	}
 
+	/**
+	 * Verifies a missing customer is returned as HTTP 404.
+	 */
 	@Test
 	void getMissingCustomerReturnsNotFound() {
 		when(customerUseCase.findById("missing"))
@@ -62,6 +72,27 @@ class CustomerControllerTest {
 				.expectStatus().isNotFound();
 	}
 
+	/**
+	 * Verifies that the list route returns domain customers as API models.
+	 */
+	@Test
+	void getAllCustomersReturnsMappedCustomerList() {
+		when(customerUseCase.findAll()).thenReturn(Flowable.just(customer()));
+
+		webTestClient.get()
+				.uri("/api/v1/customers")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$[0].id").isEqualTo("customer-1")
+				.jsonPath("$[0].email").isEqualTo("jane@example.com");
+	}
+
+	/**
+	 * Supplies a representative customer for controller tests.
+	 *
+	 * @return sample customer
+	 */
 	private Customer customer() {
 		return new Customer("customer-1", CustomerType.PERSONAL, DocumentType.DNI,
 				"12345678", "Jane", "Doe", null, "jane@example.com", null);

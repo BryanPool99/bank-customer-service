@@ -2,6 +2,19 @@ package com.bank.customer.domain;
 
 import java.util.Objects;
 
+/**
+ * Represents a customer in the domain, independent of persistence and transport.
+ *
+ * @param id customer identifier, or {@code null} before persistence
+ * @param customerType personal or business classification
+ * @param documentType type of identity document
+ * @param documentNumber identity document number
+ * @param firstName personal first name, when applicable
+ * @param lastName personal last name, when applicable
+ * @param businessName registered business name, when applicable
+ * @param email contact email address
+ * @param phone contact phone number
+ */
 public record Customer(
 		String id,
 		CustomerType customerType,
@@ -13,6 +26,12 @@ public record Customer(
 		String email,
 		String phone) {
 
+	/**
+	 * Validates the mandatory domain attributes.
+	 *
+	 * @throws NullPointerException if a required attribute is null
+	 * @throws IllegalArgumentException if the document number or email is blank
+	 */
 	public Customer {
 		Objects.requireNonNull(customerType, "Customer type is required");
 		Objects.requireNonNull(documentType, "Document type is required");
@@ -23,6 +42,12 @@ public record Customer(
 		}
 	}
 
+	/**
+	 * Creates a new customer with non-null update fields replacing their current values.
+	 *
+	 * @param update partial customer changes
+	 * @return a new customer containing the applied changes
+	 */
 	public Customer apply(CustomerUpdate update) {
 		return new Customer(id, customerType, documentType, documentNumber,
 				update.firstName() != null ? update.firstName() : firstName,

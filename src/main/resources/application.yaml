@@ -3,9 +3,3 @@ spring:
     name: customer-service
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/db_customers
-      auto-index-creation: true
-server:
-  port: ${CUSTOMER_SERVER_PORT:8081}

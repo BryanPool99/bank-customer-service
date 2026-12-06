@@ -9,6 +9,9 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.annotation.Id;
 
+/**
+ * MongoDB representation of a customer document.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

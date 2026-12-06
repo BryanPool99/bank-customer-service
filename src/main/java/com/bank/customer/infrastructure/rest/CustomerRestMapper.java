@@ -9,9 +9,18 @@ import com.bank.customer.infrastructure.rest.generated.model.CustomerResponse;
 import com.bank.customer.infrastructure.rest.generated.model.CustomerUpdateRequest;
 import org.springframework.stereotype.Component;
 
+/**
+ * Maps between generated REST models and customer domain objects.
+ */
 @Component
 public class CustomerRestMapper {
 
+	/**
+	 * Converts a create request into a domain customer.
+	 *
+	 * @param request generated REST request
+	 * @return customer without a persistence identifier
+	 */
 	public Customer toDomain(CustomerRequest request) {
 		return new Customer(
 				null,
@@ -25,6 +34,12 @@ public class CustomerRestMapper {
 				request.getPhone());
 	}
 
+	/**
+	 * Converts a partial update request into a domain update value.
+	 *
+	 * @param request generated REST update request
+	 * @return domain update value
+	 */
 	public CustomerUpdate toUpdate(CustomerUpdateRequest request) {
 		return new CustomerUpdate(
 				request.getFirstName(),
@@ -34,6 +49,12 @@ public class CustomerRestMapper {
 				request.getPhone());
 	}
 
+	/**
+	 * Converts a domain customer into the generated REST response model.
+	 *
+	 * @param customer domain customer to expose
+	 * @return generated API response
+	 */
 	public CustomerResponse toResponse(Customer customer) {
 		CustomerResponse response = new CustomerResponse(
 				CustomerResponse.CustomerTypeEnum.valueOf(customer.customerType().name()),

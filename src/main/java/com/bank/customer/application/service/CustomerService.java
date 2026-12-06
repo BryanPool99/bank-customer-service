@@ -14,6 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * Implements customer use cases using the persistence output port.
+ */
 @Service
 @RequiredArgsConstructor
 public class CustomerService implements CustomerUseCase {
@@ -22,18 +25,35 @@ public class CustomerService implements CustomerUseCase {
 
 	private final CustomerPersistencePort persistencePort;
 
+	/**
+	 * Persists a customer and records the successful creation.
+	 *
+	 * @param customer customer to register
+	 * @return the registered customer
+	 */
 	@Override
 	public Single<Customer> create(Customer customer) {
 		return persistencePort.save(customer)
 				.doOnSuccess(saved -> log.info("Created customer id={}", saved.id()));
 	}
 
+	/**
+	 * Streams all customers and records completion of the query.
+	 *
+	 * @return a stream of registered customers
+	 */
 	@Override
 	public Flowable<Customer> findAll() {
 		return persistencePort.findAll()
 				.doOnComplete(() -> log.debug("Completed customer listing"));
 	}
 
+	/**
+	 * Retrieves a customer or signals that the requested ID does not exist.
+	 *
+	 * @param id customer identifier
+	 * @return the matching customer
+	 */
 	@Override
 	public Single<Customer> findById(String id) {
 		return persistencePort.findById(id)
@@ -42,6 +62,13 @@ public class CustomerService implements CustomerUseCase {
 				.toSingle();
 	}
 
+	/**
+	 * Loads a customer, applies the partial update, and persists the result.
+	 *
+	 * @param id customer identifier
+	 * @param update fields to update
+	 * @return the updated customer
+	 */
 	@Override
 	public Single<Customer> update(String id, CustomerUpdate update) {
 		return findById(id)
@@ -50,6 +77,12 @@ public class CustomerService implements CustomerUseCase {
 				.doOnSuccess(updated -> log.info("Updated customer id={}", updated.id()));
 	}
 
+	/**
+	 * Deletes a customer after verifying that it exists.
+	 *
+	 * @param id customer identifier
+	 * @return completion signal for the deletion
+	 */
 	@Override
 	public Completable delete(String id) {
 		return findById(id)

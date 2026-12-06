@@ -16,18 +16,27 @@ import io.reactivex.rxjava3.core.Single;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Verifies the customer use cases independently of their persistence adapter.
+ */
 class CustomerServiceTest {
 
 	private CustomerPersistencePort persistencePort;
 
 	private CustomerService service;
 
+	/**
+	 * Creates fresh test doubles before each use-case test.
+	 */
 	@BeforeEach
 	void setUp() {
 		persistencePort = mock(CustomerPersistencePort.class);
 		service = new CustomerService(persistencePort);
 	}
 
+	/**
+	 * Verifies partial updates replace supplied fields and preserve omitted ones.
+	 */
 	@Test
 	void updateChangesProvidedFieldsAndPreservesOmittedFields() {
 		Customer current = customer();
@@ -46,6 +55,9 @@ class CustomerServiceTest {
 		verify(persistencePort).save(any(Customer.class));
 	}
 
+	/**
+	 * Verifies looking up an absent customer signals the domain not-found error.
+	 */
 	@Test
 	void findByIdEmitsNotFoundWhenCustomerDoesNotExist() {
 		when(persistencePort.findById("missing")).thenReturn(Maybe.empty());
@@ -55,6 +67,11 @@ class CustomerServiceTest {
 				.assertError(CustomerNotFoundException.class);
 	}
 
+	/**
+	 * Supplies a customer with values used by the use-case tests.
+	 *
+	 * @return sample customer
+	 */
 	private Customer customer() {
 		return new Customer("customer-1", CustomerType.PERSONAL, DocumentType.DNI,
 				"12345678", "Jane", "Doe", null, "customer@example.com", "987654321");
