@@ -18,6 +18,7 @@ Relevant configuration keys:
 
 The API base path is `/api/v1`. MongoDB creates a unique index for `documentNumber` to enforce the duplicate-document rule.
 For local development, MongoDB runs without authentication on `127.0.0.1:27017`; do not use this setup on a network-accessible or production environment.
+Application logs use Logback on the console: successful writes are `INFO`, reads are `DEBUG`, expected request rejections are `WARN`, and unexpected errors are `ERROR`. The pattern includes trace/span MDC fields when available.
 
 ## OpenAPI code generation
 
