@@ -11,10 +11,10 @@ import com.bank.customer.domain.Customer;
 import com.bank.customer.domain.CustomerType;
 import com.bank.customer.domain.CustomerUpdate;
 import com.bank.customer.domain.DocumentType;
+import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.core.Single;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import reactor.core.publisher.Mono;
-import reactor.test.StepVerifier;
 
 class CustomerServiceTest {
 
@@ -31,29 +31,28 @@ class CustomerServiceTest {
 	@Test
 	void updateChangesProvidedFieldsAndPreservesOmittedFields() {
 		Customer current = customer();
-		when(persistencePort.findById("customer-1")).thenReturn(Mono.just(current));
+		when(persistencePort.findById("customer-1")).thenReturn(Maybe.just(current));
 		when(persistencePort.save(any(Customer.class)))
-				.thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+				.thenAnswer(invocation -> Single.just(invocation.<Customer>getArgument(0)));
 
-		StepVerifier.create(service.update("customer-1",
-						new CustomerUpdate("Updated", null, null, null, null)))
-				.assertNext(updated -> {
-					org.junit.jupiter.api.Assertions.assertEquals("Updated", updated.firstName());
-					org.junit.jupiter.api.Assertions.assertEquals("Doe", updated.lastName());
-					org.junit.jupiter.api.Assertions.assertEquals("customer@example.com", updated.email());
-				})
-				.verifyComplete();
+		service.update("customer-1", new CustomerUpdate("Updated", null, null, null, null))
+				.test()
+				.assertValue(updated -> "Updated".equals(updated.firstName())
+						&& "Doe".equals(updated.lastName())
+						&& "customer@example.com".equals(updated.email()))
+				.assertComplete()
+				.assertNoErrors();
 
 		verify(persistencePort).save(any(Customer.class));
 	}
 
 	@Test
 	void findByIdEmitsNotFoundWhenCustomerDoesNotExist() {
-		when(persistencePort.findById("missing")).thenReturn(Mono.empty());
+		when(persistencePort.findById("missing")).thenReturn(Maybe.empty());
 
-		StepVerifier.create(service.findById("missing"))
-				.expectError(CustomerNotFoundException.class)
-				.verify();
+		service.findById("missing")
+				.test()
+				.assertError(CustomerNotFoundException.class);
 	}
 
 	private Customer customer() {

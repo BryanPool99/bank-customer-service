@@ -5,14 +5,13 @@ import com.bank.customer.infrastructure.rest.generated.api.CustomersApi;
 import com.bank.customer.infrastructure.rest.generated.model.CustomerRequest;
 import com.bank.customer.infrastructure.rest.generated.model.CustomerResponse;
 import com.bank.customer.infrastructure.rest.generated.model.CustomerUpdateRequest;
+import io.reactivex.rxjava3.core.Single;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ServerWebExchange;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -24,43 +23,38 @@ public class CustomerController implements CustomersApi {
 	private final CustomerRestMapper mapper;
 
 	@Override
-	public Mono<ResponseEntity<CustomerResponse>> createCustomer(
-			Mono<CustomerRequest> customerRequest,
-			ServerWebExchange exchange) {
-		return customerRequest
-				.map(mapper::toDomain)
-				.flatMap(customerUseCase::create)
+	public Single<ResponseEntity<CustomerResponse>> createCustomer(CustomerRequest customerRequest) {
+		return Single.defer(() -> customerUseCase.create(mapper.toDomain(customerRequest)))
 				.map(mapper::toResponse)
 				.map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
 	}
 
 	@Override
-	public Mono<ResponseEntity<Void>> deleteCustomer(String id, ServerWebExchange exchange) {
+	public Single<ResponseEntity<Void>> deleteCustomer(String id) {
 		return customerUseCase.delete(id)
-				.thenReturn(ResponseEntity.noContent().build());
+				.andThen(Single.fromCallable(() -> ResponseEntity.noContent().build()));
 	}
 
 	@Override
-	public Mono<ResponseEntity<Flux<CustomerResponse>>> getAllCustomers(ServerWebExchange exchange) {
-		Flux<CustomerResponse> customers = customerUseCase.findAll().map(mapper::toResponse);
-		return Mono.just(ResponseEntity.ok(customers));
+	public Single<ResponseEntity<List<CustomerResponse>>> getAllCustomers() {
+		return customerUseCase.findAll()
+				.map(mapper::toResponse)
+				.toList()
+				.map(ResponseEntity::ok);
 	}
 
 	@Override
-	public Mono<ResponseEntity<CustomerResponse>> getCustomerById(String id, ServerWebExchange exchange) {
+	public Single<ResponseEntity<CustomerResponse>> getCustomerById(String id) {
 		return customerUseCase.findById(id)
 				.map(mapper::toResponse)
 				.map(ResponseEntity::ok);
 	}
 
 	@Override
-	public Mono<ResponseEntity<CustomerResponse>> patchCustomer(
+	public Single<ResponseEntity<CustomerResponse>> patchCustomer(
 			String id,
-			Mono<CustomerUpdateRequest> customerUpdateRequest,
-			ServerWebExchange exchange) {
-		return customerUpdateRequest
-				.map(mapper::toUpdate)
-				.flatMap(update -> customerUseCase.update(id, update))
+			CustomerUpdateRequest customerUpdateRequest) {
+		return Single.defer(() -> customerUseCase.update(id, mapper.toUpdate(customerUpdateRequest)))
 				.map(mapper::toResponse)
 				.map(ResponseEntity::ok);
 	}

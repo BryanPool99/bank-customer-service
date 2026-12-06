@@ -8,6 +8,7 @@ import com.bank.customer.application.port.in.CustomerUseCase;
 import com.bank.customer.domain.Customer;
 import com.bank.customer.domain.CustomerType;
 import com.bank.customer.domain.DocumentType;
+import io.reactivex.rxjava3.core.Single;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
@@ -15,7 +16,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Mono;
 
 @WebFluxTest(
 		controllers = CustomerController.class,
@@ -31,7 +31,7 @@ class CustomerControllerTest {
 
 	@Test
 	void createCustomerUsesOpenApiRouteAndReturnsCreatedResponse() {
-		when(customerUseCase.create(any())).thenReturn(Mono.just(customer()));
+		when(customerUseCase.create(any())).thenReturn(Single.just(customer()));
 
 		webTestClient.post()
 				.uri("/api/v1/customers")
@@ -54,7 +54,7 @@ class CustomerControllerTest {
 	@Test
 	void getMissingCustomerReturnsNotFound() {
 		when(customerUseCase.findById("missing"))
-				.thenReturn(Mono.error(new CustomerNotFoundException("missing")));
+				.thenReturn(Single.error(new CustomerNotFoundException("missing")));
 
 		webTestClient.get()
 				.uri("/api/v1/customers/missing")

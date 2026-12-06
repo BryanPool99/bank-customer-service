@@ -5,10 +5,12 @@ import com.bank.customer.application.port.in.CustomerUseCase;
 import com.bank.customer.application.port.out.CustomerPersistencePort;
 import com.bank.customer.domain.Customer;
 import com.bank.customer.domain.CustomerUpdate;
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Flowable;
+import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor
@@ -17,30 +19,31 @@ public class CustomerService implements CustomerUseCase {
 	private final CustomerPersistencePort persistencePort;
 
 	@Override
-	public Mono<Customer> create(Customer customer) {
+	public Single<Customer> create(Customer customer) {
 		return persistencePort.save(customer);
 	}
 
 	@Override
-	public Flux<Customer> findAll() {
+	public Flowable<Customer> findAll() {
 		return persistencePort.findAll();
 	}
 
 	@Override
-	public Mono<Customer> findById(String id) {
+	public Single<Customer> findById(String id) {
 		return persistencePort.findById(id)
-				.switchIfEmpty(Mono.error(new CustomerNotFoundException(id)));
+				.switchIfEmpty(Maybe.error(new CustomerNotFoundException(id)))
+				.toSingle();
 	}
 
 	@Override
-	public Mono<Customer> update(String id, CustomerUpdate update) {
+	public Single<Customer> update(String id, CustomerUpdate update) {
 		return findById(id)
 				.map(customer -> customer.apply(update))
 				.flatMap(persistencePort::save);
 	}
 
 	@Override
-	public Mono<Void> delete(String id) {
-		return findById(id).flatMap(customer -> persistencePort.deleteById(id));
+	public Completable delete(String id) {
+		return findById(id).flatMapCompletable(customer -> persistencePort.deleteById(id));
 	}
 }

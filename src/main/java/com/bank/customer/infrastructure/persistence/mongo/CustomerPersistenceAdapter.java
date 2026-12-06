@@ -3,11 +3,13 @@ package com.bank.customer.infrastructure.persistence.mongo;
 import com.bank.customer.application.exception.DuplicateCustomerDocumentException;
 import com.bank.customer.application.port.out.CustomerPersistencePort;
 import com.bank.customer.domain.Customer;
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Flowable;
+import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 @Repository
 @RequiredArgsConstructor
@@ -18,25 +20,25 @@ public class CustomerPersistenceAdapter implements CustomerPersistencePort {
 	private final CustomerDocumentMapper mapper;
 
 	@Override
-	public Mono<Customer> save(Customer customer) {
-		return repository.save(mapper.toDocument(customer))
+	public Single<Customer> save(Customer customer) {
+		return Single.fromPublisher(repository.save(mapper.toDocument(customer))
 				.map(mapper::toDomain)
 				.onErrorMap(DuplicateKeyException.class,
-						exception -> new DuplicateCustomerDocumentException(customer.documentNumber()));
+						exception -> new DuplicateCustomerDocumentException(customer.documentNumber())));
 	}
 
 	@Override
-	public Flux<Customer> findAll() {
-		return repository.findAll().map(mapper::toDomain);
+	public Flowable<Customer> findAll() {
+		return Flowable.fromPublisher(repository.findAll().map(mapper::toDomain));
 	}
 
 	@Override
-	public Mono<Customer> findById(String id) {
-		return repository.findById(id).map(mapper::toDomain);
+	public Maybe<Customer> findById(String id) {
+		return Maybe.fromPublisher(repository.findById(id).map(mapper::toDomain));
 	}
 
 	@Override
-	public Mono<Void> deleteById(String id) {
-		return repository.deleteById(id);
+	public Completable deleteById(String id) {
+		return Completable.fromPublisher(repository.deleteById(id));
 	}
 }

@@ -1,16 +1,18 @@
 package com.bank.customer.application.port.out;
 
 import com.bank.customer.domain.Customer;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Flowable;
+import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.core.Single;
 
 public interface CustomerPersistencePort {
 
-	Mono<Customer> save(Customer customer);
+	Single<Customer> save(Customer customer);
 
-	Flux<Customer> findAll();
+	Flowable<Customer> findAll();
 
-	Mono<Customer> findById(String id);
+	Maybe<Customer> findById(String id);
 
-	Mono<Void> deleteById(String id);
+	Completable deleteById(String id);
 }

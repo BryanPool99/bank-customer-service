@@ -1,6 +1,6 @@
 ﻿# Bank Customer Service
 
-Reactive Spring Boot microservice for managing personal and business customers. It uses MongoDB as its isolated data store and follows a hexagonal structure: domain, application ports/use cases, and REST/MongoDB adapters.
+Reactive Spring Boot microservice for managing personal and business customers. It uses RxJava 3 for application and REST flows, MongoDB as its isolated data store, and follows a hexagonal structure: domain, application ports/use cases, and REST/MongoDB adapters. The MongoDB adapter bridges Spring Data's reactive publishers to RxJava.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Set `MONGODB_CUSTOMER_URI` to a URI that matches your MongoDB authentication set
 
 ## OpenAPI code generation
 
-The contract is `src/main/resources/openapi/customer-service-openapi.yml`. The Maven OpenAPI Generator plugin generates API interfaces and request/response models during `generate-sources`; generated files live under `target/` and must not be edited manually.
+The contract is `src/main/resources/openapi/customer-service-openapi.yml`. The Maven OpenAPI Generator plugin generates RxJava API interfaces and request/response models during `generate-sources`; generated files live under `target/` and must not be edited manually.
 
 ```powershell
 .\mvnw.cmd clean generate-sources
