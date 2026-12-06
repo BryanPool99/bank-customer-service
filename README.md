@@ -15,10 +15,9 @@ Relevant configuration keys:
 
 - `CONFIG_SERVER_URL` (default `http://localhost:8888`)
 - `CUSTOMER_SERVER_PORT` (default `8081`)
-- `MONGODB_CUSTOMER_URI` (default `mongodb://localhost:27017/db_customers`)
 
 The API base path is `/api/v1`. MongoDB creates a unique index for `documentNumber` to enforce the duplicate-document rule.
-Set `MONGODB_CUSTOMER_URI` to a URI that matches your MongoDB authentication settings; Spring does not automatically load `.env.example`.
+For local development, MongoDB runs without authentication on `127.0.0.1:27017`; do not use this setup on a network-accessible or production environment.
 
 ## OpenAPI code generation
 
