@@ -18,6 +18,7 @@ import java.util.Objects;
 public record Customer(
 		String id,
 		CustomerType customerType,
+		CustomerSegment segment,
 		DocumentType documentType,
 		String documentNumber,
 		String firstName,
@@ -34,12 +35,31 @@ public record Customer(
 	 */
 	public Customer {
 		Objects.requireNonNull(customerType, "Customer type is required");
+		segment = segment == null ? CustomerSegment.STANDARD : segment;
+		if ((segment == CustomerSegment.VIP && customerType != CustomerType.PERSONAL)
+				|| (segment == CustomerSegment.PYME && customerType != CustomerType.BUSINESS)) {
+			throw new IllegalArgumentException("Customer segment is not compatible with customer type");
+		}
 		Objects.requireNonNull(documentType, "Document type is required");
 		Objects.requireNonNull(documentNumber, "Document number is required");
 		Objects.requireNonNull(email, "Email is required");
 		if (documentNumber.isBlank() || email.isBlank()) {
 			throw new IllegalArgumentException("Document number and email must not be blank");
 		}
+	}
+
+	public Customer(
+			String id,
+			CustomerType customerType,
+			DocumentType documentType,
+			String documentNumber,
+			String firstName,
+			String lastName,
+			String businessName,
+			String email,
+			String phone) {
+		this(id, customerType, CustomerSegment.STANDARD, documentType, documentNumber,
+				firstName, lastName, businessName, email, phone);
 	}
 
 	/**
@@ -49,7 +69,7 @@ public record Customer(
 	 * @return a new customer containing the applied changes
 	 */
 	public Customer apply(CustomerUpdate update) {
-		return new Customer(id, customerType, documentType, documentNumber,
+		return new Customer(id, customerType, segment, documentType, documentNumber,
 				update.firstName() != null ? update.firstName() : firstName,
 				update.lastName() != null ? update.lastName() : lastName,
 				update.businessName() != null ? update.businessName() : businessName,
