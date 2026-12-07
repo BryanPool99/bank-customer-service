@@ -1,6 +1,7 @@
 package com.bank.customer.infrastructure.rest;
 
 import com.bank.customer.domain.Customer;
+import com.bank.customer.domain.CustomerSegment;
 import com.bank.customer.domain.CustomerUpdate;
 import com.bank.customer.domain.CustomerType;
 import com.bank.customer.domain.DocumentType;
@@ -25,6 +26,9 @@ public class CustomerRestMapper {
 		return new Customer(
 				null,
 				CustomerType.valueOf(request.getCustomerType().name()),
+				request.getProfile() == null
+						? CustomerSegment.STANDARD
+						: CustomerSegment.valueOf(request.getProfile().name()),
 				DocumentType.valueOf(request.getDocumentType().name()),
 				request.getDocumentNumber(),
 				request.getFirstName(),
@@ -62,6 +66,7 @@ public class CustomerRestMapper {
 				customer.documentNumber(),
 				customer.email());
 		response.setId(customer.id());
+		response.setProfile(CustomerResponse.ProfileEnum.valueOf(customer.segment().name()));
 		response.setFirstName(customer.firstName());
 		response.setLastName(customer.lastName());
 		response.setBusinessName(customer.businessName());

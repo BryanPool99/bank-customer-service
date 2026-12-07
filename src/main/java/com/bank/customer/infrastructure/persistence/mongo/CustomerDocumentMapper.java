@@ -19,6 +19,7 @@ public class CustomerDocumentMapper {
 		return new CustomerDocument(
 				customer.id(),
 				customer.customerType(),
+				customer.segment(),
 				customer.documentType(),
 				customer.documentNumber(),
 				customer.firstName(),
@@ -38,6 +39,7 @@ public class CustomerDocumentMapper {
 		return new Customer(
 				document.getId(),
 				document.getCustomerType(),
+				document.getSegment(),
 				document.getDocumentType(),
 				document.getDocumentNumber(),
 				document.getFirstName(),

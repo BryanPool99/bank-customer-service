@@ -1,6 +1,7 @@
 package com.bank.customer.infrastructure.persistence.mongo;
 
 import com.bank.customer.domain.CustomerType;
+import com.bank.customer.domain.CustomerSegment;
 import com.bank.customer.domain.DocumentType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,6 +24,8 @@ public class CustomerDocument {
 
 	private CustomerType customerType;
 
+	private CustomerSegment segment;
+
 	private DocumentType documentType;
 
 	@Indexed(unique = true)
@@ -37,4 +40,18 @@ public class CustomerDocument {
 	private String email;
 
 	private String phone;
+
+	public CustomerDocument(
+			String id,
+			CustomerType customerType,
+			DocumentType documentType,
+			String documentNumber,
+			String firstName,
+			String lastName,
+			String businessName,
+			String email,
+			String phone) {
+		this(id, customerType, null, documentType, documentNumber,
+				firstName, lastName, businessName, email, phone);
+	}
 }

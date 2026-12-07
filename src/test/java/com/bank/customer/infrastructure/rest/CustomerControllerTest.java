@@ -2,15 +2,18 @@ package com.bank.customer.infrastructure.rest;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 import com.bank.customer.application.exception.CustomerNotFoundException;
 import com.bank.customer.application.port.in.CustomerUseCase;
 import com.bank.customer.domain.Customer;
+import com.bank.customer.domain.CustomerSegment;
 import com.bank.customer.domain.CustomerType;
 import com.bank.customer.domain.DocumentType;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Single;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.context.annotation.Import;
@@ -56,6 +59,31 @@ class CustomerControllerTest {
 				.expectBody()
 				.jsonPath("$.id").isEqualTo("customer-1")
 				.jsonPath("$.documentNumber").isEqualTo("12345678");
+	}
+
+	@Test
+	void createCustomerMapsVipProfile() {
+		when(customerUseCase.create(any())).thenReturn(Single.just(customer()));
+
+		webTestClient.post()
+				.uri("/api/v1/customers")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("""
+						{
+						  "customerType": "PERSONAL",
+						  "profile": "VIP",
+						  "documentType": "DNI",
+						  "documentNumber": "12345678",
+						  "email": "jane@example.com"
+						}
+						""")
+				.exchange()
+				.expectStatus().isCreated();
+
+		ArgumentCaptor<Customer> customerCaptor = ArgumentCaptor.forClass(Customer.class);
+		verify(customerUseCase).create(customerCaptor.capture());
+		org.junit.jupiter.api.Assertions.assertEquals(
+				CustomerSegment.VIP, customerCaptor.getValue().segment());
 	}
 
 	/**
