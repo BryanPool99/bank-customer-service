@@ -1,4 +1,4 @@
-﻿# Bank Customer Service
+# Bank Customer Service
 
 Reactive Spring Boot microservice for managing personal and business customers. It uses RxJava 3 for application and REST flows, MongoDB as its isolated data store, and follows a hexagonal structure: domain, application ports/use cases, and REST/MongoDB adapters. The MongoDB adapter bridges Spring Data's reactive publishers to RxJava.
 
@@ -13,10 +13,10 @@ Reactive Spring Boot microservice for managing personal and business customers. 
 
 The service name and Config Server import are the only application bootstrap settings kept in this repository. The listening port, MongoDB URI, and MongoDB index setting are managed in `bank-config-repo/customer-service.yml`.
 
-For local development, the shared configuration defaults to port `8081` and MongoDB at `mongodb://localhost:27017/db_customers`. Override values with environment variables such as `CONFIG_SERVER_URL`, `CUSTOMER_SERVER_PORT`, and `MONGODB_CUSTOMER_URI`; do not commit credentials or environment-specific secrets.
+For local development, the shared configuration defaults to port `8081` and MongoDB at `mongodb://127.0.0.1:27018/db_customers`. Override values with environment variables such as `CONFIG_SERVER_URL`, `CUSTOMER_SERVER_PORT`, and `MONGODB_CUSTOMER_URI`; do not commit credentials or environment-specific secrets.
 
 The API base path is `/api/v1`. MongoDB creates a unique index for `documentNumber` to enforce the duplicate-document rule.
-For local development, MongoDB runs without authentication on `127.0.0.1:27017`; do not use this setup on a network-accessible or production environment.
+For local development, MongoDB runs without authentication on `127.0.0.1:27018`; do not use this setup on a network-accessible or production environment.
 Application logs use Logback on the console: successful writes are `INFO`, reads are `DEBUG`, expected request rejections are `WARN`, and unexpected errors are `ERROR`. The pattern includes trace/span MDC fields when available.
 
 ## Recommendations and implementation order
